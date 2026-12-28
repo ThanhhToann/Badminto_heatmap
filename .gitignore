@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Raw videos (too large for git)
+data/train_videos/*.mp4
+data/train_videos/*.mkv
+data/train_videos/*.avi
+data/test_videos/*.mp4
+data/test_videos/*.mkv
+data/test_videos/*.avi
+data/crops/*.jpg
+data/crops/*.png
+data/*.zip
+data/label_packages/
+outputs/result_10min.mp4
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

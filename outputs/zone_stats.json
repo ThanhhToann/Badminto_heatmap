@@ -1,0 +1,26 @@
+{
+  "heatmap_image": "outputs\\heatmap_summary.png",
+  "stats_json": "outputs\\zone_stats.json",
+  "total_samples": 17448,
+  "accepted_samples": 17221,
+  "jump_samples": 966,
+  "active_duration_sec": 592.4,
+  "total_distance_m": 1134.884,
+  "zones_sec": {
+    "front_left": 35.5,
+    "front_right": 44.533,
+    "mid_left": 214.267,
+    "mid_right": 219.867,
+    "back_left": 39.7,
+    "back_right": 38.533
+  },
+  "zones_pct": {
+    "front_left": 5.99,
+    "front_right": 7.52,
+    "mid_left": 36.17,
+    "mid_right": 37.11,
+    "back_left": 6.7,
+    "back_right": 6.5
+  },
+  "dominant_zone": "mid_right"
+}

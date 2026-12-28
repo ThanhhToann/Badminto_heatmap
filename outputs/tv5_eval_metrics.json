@@ -1,0 +1,78 @@
+{
+  "duration_sec": 600.0,
+  "frames_evaluated": 18000,
+  "reference_resolution": "1024x575",
+  "overall": {
+    "sample_count": 18000,
+    "raw_rmse_cm": 33.25,
+    "filtered_rmse_cm": 25.35,
+    "rmse_reduction_pct": 23.75,
+    "raw_mae_cm": 10.81,
+    "filtered_mae_cm": 16.07,
+    "raw_max_cm": 637.61,
+    "filtered_max_cm": 501.05,
+    "raw_rmse_px": 12.41,
+    "filtered_rmse_px": 20.58
+  },
+  "jump_phase": {
+    "sample_count": 791,
+    "raw_rmse_cm": 86.26,
+    "filtered_rmse_cm": 54.56,
+    "rmse_reduction_pct": 36.75,
+    "raw_mae_cm": 66.05,
+    "filtered_mae_cm": 25.95,
+    "raw_max_cm": 637.61,
+    "filtered_max_cm": 328.95,
+    "raw_rmse_px": 29.9,
+    "filtered_rmse_px": 46.21
+  },
+  "ground_phase": {
+    "sample_count": 17209,
+    "raw_rmse_cm": 28.54,
+    "filtered_rmse_cm": 23.14,
+    "rmse_reduction_pct": 18.91,
+    "raw_mae_cm": 8.27,
+    "filtered_mae_cm": 15.61,
+    "raw_max_cm": 634.82,
+    "filtered_max_cm": 501.05,
+    "raw_rmse_px": 10.95,
+    "filtered_rmse_px": 18.57
+  },
+  "jump_classification": {
+    "accuracy": 0.9929,
+    "precision": 0.8971,
+    "recall": 0.9482,
+    "f1_score": 0.9219,
+    "tp": 750,
+    "fp": 86,
+    "fn": 41,
+    "tn": 17123
+  },
+  "filter_diagnostics": {
+    "jump_events": 148,
+    "jump_timeouts": 0,
+    "outlier_rejections": 134,
+    "accepted_samples": 17866
+  },
+  "performance": {
+    "filter_elapsed_sec": 0.1115,
+    "filter_fps": 161459.0,
+    "realtime_target_fps": 30.0
+  },
+  "zone_distribution_sec": {
+    "Front-Left": 67.8,
+    "Front-Center": 117.93,
+    "Front-Right": 71.37,
+    "Back-Left": 107.17,
+    "Back-Center": 140.9,
+    "Back-Right": 90.37
+  },
+  "zone_distribution_pct": {
+    "Front-Left": 11.38,
+    "Front-Center": 19.8,
+    "Front-Right": 11.98,
+    "Back-Left": 18.0,
+    "Back-Center": 23.66,
+    "Back-Right": 15.17
+  }
+}
