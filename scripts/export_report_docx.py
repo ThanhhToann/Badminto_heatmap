@@ -8,6 +8,7 @@ lists, blockquotes, and mathematical expressions cleanly within <= 10 pages.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -21,6 +22,134 @@ from docx.shared import Inches, Pt, RGBColor
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _latex_inline_to_pretty(expr: str) -> str:
+    """Convert inline LaTeX math into clean Unicode mathematical text for Word."""
+    s = expr.strip()
+    # Unwrap common macros
+    s = re.sub(r"\\text\{([^}]*)\}", r"\1", s)
+    s = re.sub(r"\\mathrm\{([^}]*)\}", r"\1", s)
+    s = re.sub(r"\\mathbf\{([^}]*)\}", r"\1", s)
+    s = re.sub(r"\\hat\{([^}]*)\}", lambda m: m.group(1) + "\u0302", s)
+    s = s.replace(r"\mathbb{R}", "ℝ")
+    # Common symbols
+    replacements = [
+        (r"\times", "×"),
+        (r"\approx", "≈"),
+        (r"\le", "≤"),
+        (r"\ge", "≥"),
+        (r"\in", "∈"),
+        (r"\Delta", "Δ"),
+        (r"\alpha", "α"),
+        (r"\sigma", "σ"),
+        (r"\delta", "δ"),
+        (r"\qquad", "   "),
+        (r"\quad", "  "),
+        (r"\,", " "),
+        (r"\|", "‖"),
+        (r"^{3×3}", "³ˣ³"),
+        (r"^{3\times 3}", "³ˣ³"),
+        (r"^2", "²"),
+        (r"^T", "ᵀ"),
+        (r"\to", "→"),
+    ]
+    for old, new in replacements:
+        s = s.replace(old, new)
+    # Clean remaining braces around subscripts/superscripts e.g. X_{raw} -> X_raw
+    s = re.sub(r"_\{([^}]*)\}", r"_\1", s)
+    s = re.sub(r"\^\{([^}]*)\}", r"^\1", s)
+    s = s.replace("{", "").replace("}", "")
+    return s
+
+
+def _add_math_unicode_runs(paragraph, pretty_math: str, base_size: float, base_color: Optional[RGBColor]) -> None:
+    """Render cleaned Unicode math with real Word subscripts (e.g. X_raw -> X with subscript raw)."""
+    parts = re.split(r"(_[A-Za-z0-9,+-]+)", pretty_math)
+    for part in parts:
+        if not part:
+            continue
+        if part.startswith("_") and len(part) > 1:
+            r = paragraph.add_run(part[1:])
+            r.font.subscript = True
+        else:
+            r = paragraph.add_run(part)
+        r.font.name = "Cambria Math"
+        r.font.size = Pt(base_size)
+        if base_color is not None:
+            r.font.color.rgb = base_color
+
+
+def _render_display_math_png(latex_expr: str, out_dir: Path) -> Optional[Tuple[Path, float]]:
+    """Render a display equation ($$...$$) to a crisp 300-DPI PNG using matplotlib."""
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from PIL import Image
+    except Exception:
+        return None
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.md5(latex_expr.encode("utf-8")).hexdigest()[:10]
+    out_path = out_dir / f"eq_{digest}.png"
+
+    # Special clean renderer for the 3x3 Homography matrix equation
+    if r"\begin{bmatrix}" in latex_expr:
+        fig, ax = plt.subplots(figsize=(7.6, 1.45), dpi=300)
+        ax.axis("off")
+        ax.set_xlim(0, 10)
+        ax.set_ylim(0, 2.2)
+
+        def draw_bracket(x_left, x_right, y0=0.25, y1=1.95, tick=0.14):
+            lw = 1.6
+            ax.plot([x_left + tick, x_left, x_left, x_left + tick], [y1, y1, y0, y0], color="#0F2C59", lw=lw)
+            ax.plot([x_right - tick, x_right, x_right, x_right - tick], [y1, y1, y0, y0], color="#0F2C59", lw=lw)
+
+        kw = dict(fontsize=13, color="#0F2C59", ha="center", va="center")
+        ax.text(0.85, 1.10, r"$s$", **kw)
+        draw_bracket(1.20, 2.05)
+        for y, t in [(1.65, r"$X$"), (1.10, r"$Y$"), (0.55, r"$1$")]:
+            ax.text(1.625, y, t, **kw)
+        ax.text(2.45, 1.10, r"$=$", **kw)
+
+        draw_bracket(2.85, 6.75)
+        mat = [
+            [r"$h_{11}$", r"$h_{12}$", r"$h_{13}$"],
+            [r"$h_{21}$", r"$h_{22}$", r"$h_{23}$"],
+            [r"$h_{31}$", r"$h_{32}$", r"$h_{33}$"],
+        ]
+        xs = [3.55, 4.80, 6.05]
+        ys = [1.65, 1.10, 0.55]
+        for r_i, y in enumerate(ys):
+            for c_i, x in enumerate(xs):
+                ax.text(x, y, mat[r_i][c_i], **kw)
+
+        draw_bracket(7.10, 7.95)
+        for y, t in [(1.65, r"$u$"), (1.10, r"$v$"), (0.55, r"$1$")]:
+            ax.text(7.525, y, t, **kw)
+
+        fig.savefig(out_path, dpi=300, bbox_inches="tight", pad_inches=0.06, facecolor="white")
+        plt.close(fig)
+        return out_path, 4.5
+
+    # Standard matplotlib mathtext expression
+    expr = latex_expr.strip()
+    expr = re.sub(r"\\text\{([^}]*)\}", r"\\mathrm{\1}", expr)
+    expr = expr.replace(r"\qquad", r"\;\;\;\;")
+    expr = expr.replace(r"\quad", r"\;\;")
+
+    fig = plt.figure(figsize=(8.0, 0.9), dpi=300)
+    fig.patch.set_facecolor("white")
+    fig.text(0.5, 0.5, f"${expr}$", fontsize=13.5, color="#0F2C59", ha="center", va="center")
+    fig.savefig(out_path, dpi=300, bbox_inches="tight", pad_inches=0.06, facecolor="white")
+    plt.close(fig)
+
+    with Image.open(out_path) as im:
+        w_px, _ = im.size
+    # Scale width proportionally at ~210 px/inch, capped at 5.8 in
+    width_in = min(5.8, max(1.8, w_px / 225.0))
+    return out_path, width_in
 
 
 def _set_cell_background(cell, hex_color: str) -> None:
@@ -72,32 +201,39 @@ def _add_page_number_footer(section) -> None:
             s_run.font.color.rgb = RGBColor(0x55, 0x55, 0x55)
 
 
-def _add_formatted_runs(paragraph, text: str, base_size: float = 10.5, base_color: Optional[RGBColor] = None) -> None:
-    """Parse inline **bold**, *italic*, `code`, and [label](url) tokens into Word runs."""
-    # Convert markdown links [text](url) cleanly before tokenization
+def _add_formatted_runs(paragraph, text: str, base_size: float = 10.5, base_color: Optional[RGBColor] = None, force_bold: bool = False) -> None:
+    """Parse inline **bold**, *italic*, `code`, $math$, and [label](url) tokens into Word runs."""
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1 (\2)", text)
-    pattern = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)")
+    pattern = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\$[^$]+\$)")
     tokens = pattern.split(text)
     for tok in tokens:
         if not tok:
             continue
+        if tok.startswith("$") and tok.endswith("$") and len(tok) > 2:
+            pretty = _latex_inline_to_pretty(tok[1:-1])
+            _add_math_unicode_runs(paragraph, pretty, base_size=base_size, base_color=base_color)
+            continue
         if tok.startswith("**") and tok.endswith("**") and len(tok) > 4:
-            r = paragraph.add_run(tok[2:-2])
-            r.bold = True
-            r.font.name = "Times New Roman"
-            r.font.size = Pt(base_size)
+            _add_formatted_runs(paragraph, tok[2:-2], base_size=base_size, base_color=base_color, force_bold=True)
+            continue
         elif tok.startswith("*") and tok.endswith("*") and len(tok) > 2:
             r = paragraph.add_run(tok[1:-1])
             r.italic = True
+            if force_bold:
+                r.bold = True
             r.font.name = "Times New Roman"
             r.font.size = Pt(base_size)
         elif tok.startswith("`") and tok.endswith("`") and len(tok) > 2:
             r = paragraph.add_run(tok[1:-1])
+            if force_bold:
+                r.bold = True
             r.font.name = "Consolas"
             r.font.size = Pt(max(base_size - 1.0, 8.5))
             r.font.color.rgb = RGBColor(0x1D, 0x35, 0x57)
         else:
             r = paragraph.add_run(tok)
+            if force_bold:
+                r.bold = True
             r.font.name = "Times New Roman"
             r.font.size = Pt(base_size)
         if base_color is not None and not (tok.startswith("`") and tok.endswith("`")):
@@ -245,11 +381,7 @@ def convert_markdown_to_docx(
             p.paragraph_format.space_before = Pt(7)
             p.paragraph_format.space_after = Pt(3)
             p.paragraph_format.keep_with_next = True
-            r = p.add_run(stripped[3:].strip())
-            r.bold = True
-            r.font.name = "Times New Roman"
-            r.font.size = Pt(12.5)
-            r.font.color.rgb = RGBColor(0x1D, 0x35, 0x57)
+            _add_formatted_runs(p, stripped[3:].strip(), base_size=12.5, base_color=RGBColor(0x1D, 0x35, 0x57), force_bold=True)
             i += 1
             continue
 
@@ -258,11 +390,7 @@ def convert_markdown_to_docx(
             p.paragraph_format.space_before = Pt(5)
             p.paragraph_format.space_after = Pt(2)
             p.paragraph_format.keep_with_next = True
-            r = p.add_run(stripped[4:].strip())
-            r.bold = True
-            r.font.name = "Times New Roman"
-            r.font.size = Pt(11.0)
-            r.font.color.rgb = RGBColor(0x2B, 0x4C, 0x7E)
+            _add_formatted_runs(p, stripped[4:].strip(), base_size=11.0, base_color=RGBColor(0x2B, 0x4C, 0x7E), force_bold=True)
             i += 1
             continue
 
@@ -313,17 +441,19 @@ def convert_markdown_to_docx(
             i += 1
             continue
 
-        # Display math block $$...$$
+        # Display math block $$...$$ -> render as high-DPI equation image
         if stripped.startswith("$$") and stripped.endswith("$$") and len(stripped) > 4:
+            eq_expr = stripped[2:-2].strip()
+            rendered = _render_display_math_png(eq_expr, out_docx_path.parent / "_equations")
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            p.paragraph_format.space_before = Pt(2)
-            p.paragraph_format.space_after = Pt(3)
-            r = p.add_run(stripped[2:-2].strip())
-            r.italic = True
-            r.font.name = "Cambria Math"
-            r.font.size = Pt(10.0)
-            r.font.color.rgb = RGBColor(0x0F, 0x2C, 0x59)
+            p.paragraph_format.space_before = Pt(3)
+            p.paragraph_format.space_after = Pt(4)
+            if rendered is not None:
+                eq_img, width_in = rendered
+                p.add_run().add_picture(str(eq_img), width=Inches(width_in))
+            else:
+                _add_math_unicode_runs(p, _latex_inline_to_pretty(eq_expr), base_size=10.5, base_color=RGBColor(0x0F, 0x2C, 0x59))
             i += 1
             continue
 
