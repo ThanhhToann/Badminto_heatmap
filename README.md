@@ -15,11 +15,11 @@ Hệ thống tạo **Heatmap vùng hoạt động thời gian thực (Realtime)*
 
 | Thành viên | Họ và tên | MSSV | GitHub | Phụ trách chính |
 |---|---|---|---|---|
-| **TV1 (Leader)** | Đoàn Thanh Toàn | `25134107` | `@ThanhhToann` | Điều phối, `scene_filter.py`, `main.py`, Tích hợp & Video Demo |
-| **TV2** | Nguyễn Công Tuấn Tiên | `25134105` | `@nguyencongtuantien` | `court_detector.py`, `homography.py`, `heatmap_engine.py`, gán nhãn |
-| **TV3** | Nguyễn Phú Thịnh | `25134104` | `@nguyenphuthinh2007` | `player_tracker.py` (Stage 1), `extract_crops.py`, gán nhãn |
-| **TV4** | Phạm Hữu Thiện | `25134103` | `@thien07k25` | `foot_detector.py` (Stage 2), `annotate_crops.py`, `train_foot_jump.py`, Notebook Colab |
-| **TV5** | Nguyễn Phạm Hồng Phúc | `25134082` | `@Boppy-22` | `jump_handler.py`, `evaluate.py`, Báo cáo cuối kỳ (≤ 10 trang) |
+| **TV1 (Leader)** | Đoàn Thanh Toàn | `25134107` | `@ThanhhToann` | Điều phối nhóm, lọc cảnh replay, tích hợp hệ thống, gán nhãn & dựng video demo. Tổng hợp báo cáo. |
+| **TV2** | Nguyễn Công Tuấn Tiên | `25134105` | `@nguyencongtuantien` | Định vị 4 góc sân, phép chiếu Homography, tạo Heatmap realtime. |
+| **TV3** | Nguyễn Phú Thịnh | `25134104` | `@nguyenphuthinh2007` | Phát hiện & theo dõi 1 VĐV sân gần (Stage 1), cắt dữ liệu ảnh. |
+| **TV4** | Phạm Hữu Thiện | `25134103` | `@thien07k25` | Xây dựng, tự huấn luyện mô hình tìm bàn chân & trạng thái nhảy trên Google Colab (Stage 2). |
+| **TV5** | Nguyễn Phạm Hồng Phúc | `25134082` | `@Boppy-22` | Khử sai số khi nhảy, đánh giá thực nghiệm. |
 
 ## Cài Đặt & Chạy Thử
 
