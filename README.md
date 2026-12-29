@@ -15,11 +15,11 @@ Hệ thống tạo **Heatmap vùng hoạt động thời gian thực (Realtime)*
 
 | Thành viên | Họ và tên | MSSV | GitHub | Phụ trách chính |
 |---|---|---|---|---|
-| **TV1 (Leader)** | *(Điền tên)* | *(MSSV)* | `@...` | Điều phối, `scene_filter.py`, `main.py`, Tích hợp & Video Demo |
-| **TV2** | *(Điền tên)* | *(MSSV)* | `@...` | `court_detector.py`, `homography.py`, `heatmap_engine.py` |
-| **TV3** | *(Điền tên)* | *(MSSV)* | `@...` | `player_tracker.py` (Stage 1), `extract_crops.py` |
-| **TV4** | *(Điền tên)* | *(MSSV)* | `@...` | `foot_detector.py` (Stage 2), `annotate_crops.py`, `train_foot_jump.py`, Notebook Colab |
-| **TV5** | *(Điền tên)* | *(MSSV)* | `@...` | `jump_handler.py`, `evaluate.py`, Báo cáo cuối kỳ (≤ 10 trang) |
+| **TV1 (Leader)** | Đoàn Thanh Toàn | `25134107` | `@ThanhhToann` | Điều phối, `scene_filter.py`, `main.py`, Tích hợp & Video Demo |
+| **TV2** | Nguyễn Công Tuấn Tiên | `25134105` | *(Thành viên nhóm)* | `court_detector.py`, `homography.py`, `heatmap_engine.py`, gán nhãn |
+| **TV3** | Nguyễn Phú Thịnh | `25134104` | *(Thành viên nhóm)* | `player_tracker.py` (Stage 1), `extract_crops.py`, gán nhãn |
+| **TV4** | Phạm Hữu Thiện | `25134103` | *(Thành viên nhóm)* | `foot_detector.py` (Stage 2), `annotate_crops.py`, `train_foot_jump.py`, Notebook Colab |
+| **TV5** | Nguyễn Phạm Hồng Phúc | `25134082` | *(Thành viên nhóm)* | `jump_handler.py`, `evaluate.py`, Báo cáo cuối kỳ (≤ 10 trang) |
 
 ## Cài Đặt & Chạy Thử
 
@@ -34,5 +34,6 @@ python main.py --video data/test_videos/match_test.mp4 --court-mode auto --durat
 ```
 
 ## Liên Kết Nộp Bài
-- **Notebook huấn luyện (Colab/Kaggle):** *(Cập nhật sau khi train Stage 2)*
-- **Video Demo (< 2 phút):** *(Cập nhật link YouTube/Repo)*
+- **GitHub Repository (Code + Model đã train):** https://github.com/ThanhhToann/Badminto_heatmap
+- **Notebook huấn luyện (Google Colab GPU):** https://colab.research.google.com/drive/18Lj_Pod19Dytd5QKXwj4TJfdHJg2O57G?usp=sharing
+- **Video Demo (< 2 phút — 1 phút 35 giây):** https://github.com/ThanhhToann/Badminto_heatmap/blob/main/outputs/video_demo_under_2min.mp4

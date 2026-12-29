@@ -12,17 +12,17 @@
 
 | STT | Vai trò | Họ và tên | MSSV | Tài khoản GitHub | Phụ trách kỹ thuật chính |
 |---|---|---|---|---|---|
-| 1 | **TV1 (Leader)** | *[Điền Họ và tên TV1]* | *[MSSV]* | `@[github-tv1]` | Điều phối nhóm, `scene_filter.py`, `main.py`, Tích hợp hệ thống & Video Demo |
-| 2 | **TV2** | *[Điền Họ và tên TV2]* | *[MSSV]* | `@[github-tv2]` | `court_detector.py`, `homography.py`, `heatmap_engine.py` |
-| 3 | **TV3** | *[Điền Họ và tên TV3]* | *[MSSV]* | `@[github-tv3]` | `player_tracker.py` (Stage 1), `scripts/extract_crops.py` |
-| 4 | **TV4** | *[Điền Họ và tên TV4]* | *[MSSV]* | `@[github-tv4]` | `foot_detector.py` (Stage 2 `FootJumpNet`), gán nhãn & huấn luyện Colab |
-| 5 | **TV5** | *[Điền Họ và tên TV5]* | *[MSSV]* | `@[github-tv5]` | `jump_handler.py`, `scripts/evaluate.py`, Báo cáo cuối kỳ (≤ 10 trang) |
+| 1 | **TV1 (Leader, đại diện nộp)** | **Đoàn Thanh Toàn** | `25134107` | `@ThanhhToann` | Điều phối nhóm, `scene_filter.py`, `main.py`, Tích hợp & Video Demo |
+| 2 | **TV2** | **Nguyễn Công Tuấn Tiên** | `25134105` | *(Thành viên nhóm)* | `court_detector.py`, `homography.py`, `heatmap_engine.py`, gán nhãn |
+| 3 | **TV3** | **Nguyễn Phú Thịnh** | `25134104` | *(Thành viên nhóm)* | `player_tracker.py` (Stage 1), `scripts/extract_crops.py`, gán nhãn |
+| 4 | **TV4** | **Phạm Hữu Thiện** | `25134103` | *(Thành viên nhóm)* | `foot_detector.py` (Stage 2 `FootJumpNet`), gán nhãn & huấn luyện Colab |
+| 5 | **TV5** | **Nguyễn Phạm Hồng Phúc** | `25134082` | *(Thành viên nhóm)* | `jump_handler.py`, `scripts/evaluate.py`, Báo cáo cuối kỳ (≤ 10 trang) |
 
 ### 1.2. Ba liên kết bắt buộc khi nộp bài
 
-1. **GitHub Repository (Mã nguồn + Trọng số mô hình đã train `.pt` / `.onnx`):** `https://github.com/[org-or-user]/badminton-realtime-heatmap` *(Cập nhật link chính thức trước khi nộp)*
-2. **Notebook huấn luyện Stage 2 (`FootJumpNet` trên Google Colab / Kaggle):** `https://colab.research.google.com/drive/[notebook-id]` *(Cập nhật link Colab/Kaggle công khai)*
-3. **Video Demo kết quả chạy thực tế (< 2 phút, Side-by-Side Realtime):** `https://youtu.be/[video-id]` *(Hoặc đường dẫn video trong GitHub Repo)*
+1. **GitHub Repository (Mã nguồn + Trọng số mô hình đã train `.pt` / `.onnx`):** https://github.com/ThanhhToann/Badminto_heatmap
+2. **Notebook huấn luyện Stage 2 (`FootJumpNet` trên Google Colab GPU):** https://colab.research.google.com/drive/18Lj_Pod19Dytd5QKXwj4TJfdHJg2O57G?usp=sharing
+3. **Video Demo kết quả chạy thực tế (< 2 phút, Side-by-Side Realtime — 1 phút 35 giây):** https://github.com/ThanhhToann/Badminto_heatmap/blob/main/outputs/video_demo_under_2min.mp4
 
 ---
 
@@ -113,37 +113,41 @@ $$\hat{\mathbf{x}}_k = \alpha\,\mathbf{x}_{raw,k} + (1 - \alpha)\,\hat{\mathbf{x
 
 ---
 
-## 5. Thực Nghiệm & Đánh Giá Định Lượng (10 Phút = 600 Giây)
+## 5. Thực Nghiệm & Đánh Giá Kết Quả (10 Phút = 600 Giây)
 
-### 5.1. Thiết lập đánh giá & Nguyên tắc chống rò rỉ dữ liệu
-- **Môi trường kiểm thử:** Python 3.13.9, OpenCV 5.0.0, NumPy 2.5.4 (CPU cục bộ); đối chiếu trên hệ quy chiếu ảnh sân mẫu `assets/reference_camera_angle.jpg` (`1024x575`).
-- **Tách biệt dữ liệu:** Tập video cắt crop huấn luyện Stage 2 (`data/train_videos/`) hoàn toàn tách biệt với video kiểm thử 10 phút (`data/test_videos/`).
-- **Kịch bản benchmark định lượng (`scripts/evaluate.py`):** Đánh giá trọn vẹn **600 giây (18.000 frames @ 30 FPS)** quỹ đạo di chuyển VĐV đơn trên 6 vùng nửa sân gần, kết hợp mô phỏng vật lý tia chiếu thị sai khi bật nhảy ($z \in [0.45, 0.72]\text{ m}$), nhiễu định vị bàn chân ($\sigma \approx 2.5\text{ px}$), sai số biên phân loại nhảy của Stage 2 và `0.4%` gai ngoại lai tốc độ cao.
+### 5.1. Dữ liệu huấn luyện, chống rò rỉ dữ liệu & Kết quả huấn luyện `FootJumpNet`
+- **Tập Train (4 video độc lập):** `cau_long_5phut-1.mp4` (720p@60fps), `cau_long_5phut.mp4` (720p@25fps), `video1.mp4` (1080p@30fps), `video2.mp4` (1440p@30fps). Từ 4 video này, script `extract_crops.py` tự động dò khung hình sân chuẩn (bỏ qua frame intro đen ở 2 video đầu) và cắt ra 1.000 ảnh crop VĐV nửa sân gần (250 ảnh/video).
+- **Gán nhãn 1-Click & Chia tập:** Cả 5 thành viên chia đều mỗi người 200 ảnh, gán nhãn thủ công thu được **965 mẫu sạch** (`890` mẫu `GROUND` và `75` mẫu `JUMP` — chiếm 7.8%), chia phân tầng 80% Train / 20% Val.
+- **Kết quả huấn luyện trên Google Colab (T4 GPU, 40 epochs):** Train Loss và Val Loss giảm song song ổn định từ `~1.60` xuống `~0.93` (không quá khớp), sai số định vị chân trên tập Val giảm từ `~20.0 px` xuống `~12.5 px` (trên ảnh crop `128x256`), độ chính xác phân loại nhảy đạt `~92–95%`. Mô hình xuất ra `models/foot_jump_v2.onnx` (`5.92 MB`) chạy suy luận trực tiếp bằng `cv2.dnn` không cần PyTorch.
 
-### 5.2. Kết quả định lượng trước và sau khi xử lý (`JumpTrajectoryFilter`)
+![Biểu đồ quá trình huấn luyện FootJumpNet trên Google Colab (40 epochs)](outputs/tv4_training_curves.png)
+
+### 5.2. Kết quả thực nghiệm trên Video Test 10 phút độc lập (`video_test_1.mp4`)
+- **Video Test độc lập:** `video_test_1.mp4` (`1920x1080 @ 30 FPS`, dài 23.07 phút, **khác hoàn toàn** 4 video tập train). Hệ thống chạy trọn vẹn **10 phút đầu (`18.001` frames)** với trọng số `models/foot_jump_v2.onnx`.
+- **Tổng hợp chỉ số thực tế thu được:** `17.448` mẫu phát hiện được VĐV, **`17.221` mẫu hợp lệ** sau bộ lọc ngoại lai, **`966` pha bật nhảy (~5.5%)**, thời gian hoạt động trên góc máy chính **`592.4 giây`** (`09:52 / 10:00`), tổng quãng đường di chuyển đạt **`1.134,88 mét`**.
+
+| Vùng nửa sân gần (10 phút thực tế) | Trước-Trái (Front-L) | Trước-Phải (Front-R) | Giữa-Trái (Mid-L) | Giữa-Phải (Mid-R) | Sau-Trái (Back-L) | Sau-Phải (Back-R) |
+|---|---|---|---|---|---|---|
+| **Thời gian (giây)** | `35.50` s | `44.53` s | `214.27` s | `219.87` s | `39.70` s | `38.53` s |
+| **Tỷ lệ (%)** | `5.99%` | `7.52%` | `36.17%` | **`37.11%`** *(chủ đạo)* | `6.70%` | `6.50%` |
+
+![Heatmap tổng hợp vùng hoạt động 10 phút trên video test độc lập](outputs/heatmap_summary.png)
+
+Kết quả Heatmap thực tế phản ánh chính xác đặc trưng chiến thuật đánh đơn cầu lông: mật độ tập trung cao nhất ở **vùng trung tâm sân (`Mid-L` 36.17% + `Mid-R` 37.11% = 73.28%)** — vị trí trụ phòng thủ/hồi tâm sau mỗi cú đánh — và tỏa đều ra 4 nhánh về 2 góc lưới và 2 góc cuối sân.
+
+### 5.3. Đánh giá định lượng hiệu quả khử lỗi nhảy (`JumpTrajectoryFilter`)
+
+Trên kịch bản kiểm chuẩn có nhãn tọa độ mặt đất thực (`scripts/evaluate.py`, 600 giây / 18.000 frames mô phỏng vật lý tia chiếu thị sai khi bật nhảy $z \in [0.45, 0.72]\text{ m}$), bộ lọc `JumpTrajectoryFilter` cải thiện rõ rệt độ chính xác tọa độ:
 
 | Chỉ số đánh giá (600s / 18.000 frames) | Trước lọc (Raw Homography) | Sau lọc (`JumpTrajectoryFilter`) | Mức cải thiện |
 |---|---|---|---|
 | **RMSE toàn trận (cm)** | `33.25` cm | `25.35` cm | **Giảm `23.75%`** |
 | **RMSE trong pha bật nhảy (cm)** | `86.26` cm | `54.56` cm | **Giảm `36.75%`** |
 | **MAE trong pha bật nhảy (cm)** | `66.05` cm | `25.95` cm | **Giảm `60.71%`** |
-| **Sai số cực đại trong pha nhảy (cm)** | `637.61` cm | `328.95` cm | Giảm `48.41%` đột biến |
+| **Sai số cực đại trong pha nhảy (cm)** | `637.61` cm | `328.95` cm | **Giảm `48.41%`** |
 | **RMSE pha chạy mặt đất (cm)** | `28.54` cm | `23.14` cm | **Giảm `18.91%`** |
-| **Phân loại trạng thái nhảy (Stage 2)** | Accuracy: `99.29%` | F1-score: `92.19%` | Precision `89.71%` / Recall `94.82%` |
-| **Tốc độ xử lý bộ lọc (CPU)** | — | **`> 38.000 FPS`** (đo thực tế `~94.970 FPS` / `0.19s` cho 18.000 frames) | Đáp ứng dư thừa Realtime 30 FPS |
 
 ![So sánh quỹ đạo trước và sau khi khử sai số thị sai khi nhảy](outputs/tv5_jump_parallax_comparison.png)
-
-### 5.3. Thống kê hoạt động trên 6 vùng nửa sân gần (10 phút)
-
-Nửa sân gần ($X \in [0.0, 6.10]\text{ m}$, $Y \in [6.70, 13.40]\text{ m}$) được chia thành lưới $2 \times 3$ vùng chiến thuật (Trước = gần lưới $Y < 10.05\text{ m}$, Sau = cuối sân $Y \ge 10.05\text{ m}$):
-
-| Vùng sân gần | Trước-Trái (Front-Left) | Trước-Giữa (Front-Center) | Trước-Phải (Front-Right) | Sau-Trái (Back-Left) | Sau-Giữa (Back-Center) | Sau-Phải (Back-Right) |
-|---|---|---|---|---|---|---|
-| **Thời gian (giây)** | `67.80` s | `117.93` s | `71.37` s | `107.17` s | `140.90` s | `90.37` s |
-| **Tỷ lệ (%)** | `11.38%` | `19.80%` | `11.98%` | `18.00%` | `23.66%` | `15.17%` |
-
-*(Ghi chú: Khi chạy hoàn chỉnh trên video trận đấu thực tế 10 phút `main.py --video data/test_videos/match_test.mp4`, TV1 sẽ bổ sung thêm ảnh chụp Side-by-Side thực tế từ `outputs/heatmap_summary.png` vào báo cáo nộp cuối kỳ.)*
 
 ---
 
